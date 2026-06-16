@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/credibility-scoring/policy.schema.json",
+  "title": "Credibility Scoring Policy",
+  "type": "object",
+  "required": [
+    "version",
+    "status",
+    "weights",
+    "component_ranges",
+    "activity_pathway",
+    "evidence_logic",
+    "contradiction_penalties",
+    "high_risk_capability_gates",
+    "bands",
+    "confidence_rules",
+    "governance"
+  ],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["draft", "candidate", "approved", "deprecated"] },
+    "owner": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "weights": {
+      "type": "object",
+      "required": ["alignment", "evidence", "equipment", "staffing", "operational_recency"],
+      "properties": {
+        "alignment": { "type": "number", "minimum": 0 },
+        "evidence": { "type": "number", "minimum": 0 },
+        "equipment": { "type": "number", "minimum": 0 },
+        "staffing": { "type": "number", "minimum": 0 },
+        "operational_recency": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "component_ranges": {
+      "type": "object",
+      "required": ["alignment", "evidence", "equipment", "staffing", "operational_recency", "contradiction_penalty"],
+      "properties": {
+        "alignment": { "$ref": "#/$defs/rangePair" },
+        "evidence": { "$ref": "#/$defs/rangePair" },
+        "equipment": { "$ref": "#/$defs/rangePair" },
+        "staffing": { "$ref": "#/$defs/rangePair" },
+        "operational_recency": { "$ref": "#/$defs/rangePair" },
+        "contradiction_penalty": { "$ref": "#/$defs/rangePair" }
+      },
+      "additionalProperties": false
+    },
+    "activity_pathway": {
+      "type": "object",
+      "required": ["social_post_count", "follower_count", "recency_days_since_last_post"],
+      "properties": {
+        "social_post_count": { "$ref": "#/$defs/minScoreArray" },
+        "follower_count": { "$ref": "#/$defs/minScoreArray" },
+        "recency_days_since_last_post": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["max_days", "score"],
+            "properties": {
+              "max_days": { "type": "number", "minimum": 0 },
+              "score": { "type": "number", "minimum": 0 }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence_logic": {
+      "type": "object",
+      "required": ["with_procedures", "without_procedures"],
+      "properties": {
+        "with_procedures": {
+          "type": "object",
+          "required": ["procedure_weight", "activity_weight"],
+          "properties": {
+            "procedure_weight": { "type": "number", "minimum": 0, "maximum": 1 },
+            "activity_weight": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "additionalProperties": false
+        },
+        "without_procedures": {
+          "type": "object",
+          "required": ["use_activity_only", "soft_signal_cap_without_hard_evidence"],
+          "properties": {
+            "use_activity_only": { "type": "boolean" },
+            "soft_signal_cap_without_hard_evidence": { "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "hard_evidence_definitions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "contradiction_penalties": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "high_risk_capability_gates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["min_staffing_score", "min_equipment_score", "score_cap_if_gate_failed"],
+        "properties": {
+          "min_staffing_score": { "type": "number", "minimum": 0 },
+          "min_equipment_score": { "type": "number", "minimum": 0 },
+          "score_cap_if_gate_failed": { "type": "number", "minimum": 0, "maximum": 100 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "bands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["min", "label"],
+        "properties": {
+          "min": { "type": "number", "minimum": 0, "maximum": 100 },
+          "label": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "confidence_rules": {
+      "type": "object",
+      "required": ["high", "medium", "low"],
+      "additionalProperties": false
+    },
+    "governance": {
+      "type": "object",
+      "required": [
+        "max_percentage_records_changing_band_per_release",
+        "requires_human_approval",
+        "requires_backtest",
+        "requires_canary"
+      ],
+      "properties": {
+        "max_percentage_records_changing_band_per_release": { "type": "number", "minimum": 0, "maximum": 100 },
+        "requires_human_approval": { "type": "boolean" },
+        "requires_backtest": { "type": "boolean" },
+        "requires_canary": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "rangePair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number" }
+    },
+    "minScoreArray": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["min", "score"],
+        "properties": {
+          "min": { "type": "number", "minimum": 0 },
+          "score": { "type": "number", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+.DS_Store
+node_modules/
+client/dist/
+dist/
+build/
+.env
+.databricks/
+.smoke-test/
+test-results/
+playwright-report/
+
+# Auto-generated types (endpoint-specific, varies per developer)
+shared/appkit-types/serving.d.ts
+
+# Keep runtime manifests and build artifacts in app deployments even though the
+# parent workspace ignores JSON files and this project ignores dist folders.
+!*.json
+!client/**/*.json
+!dist/
+!dist/**
+!client/dist/
+!client/dist/**

@@ -1,0 +1,122 @@
+version: credibility-v1
+status: draft
+owner: trust-review-board
+updated_at: 2026-06-16
+
+weights:
+  alignment: 25
+  evidence: 30
+  equipment: 20
+  staffing: 15
+  operational_recency: 10
+
+component_ranges:
+  alignment: [0, 25]
+  evidence: [0, 30]
+  equipment: [0, 20]
+  staffing: [0, 15]
+  operational_recency: [0, 10]
+  contradiction_penalty: [0, 20]
+
+activity_pathway:
+  social_post_count:
+    - min: 100
+      score: 10
+    - min: 50
+      score: 8
+    - min: 20
+      score: 6
+    - min: 10
+      score: 4
+    - min: 1
+      score: 2
+    - min: 0
+      score: 0
+
+  follower_count:
+    - min: 10000
+      score: 10
+    - min: 5000
+      score: 8
+    - min: 1000
+      score: 6
+    - min: 500
+      score: 4
+    - min: 100
+      score: 2
+    - min: 0
+      score: 0
+
+  recency_days_since_last_post:
+    - max_days: 90
+      score: 10
+    - max_days: 180
+      score: 7
+    - max_days: 365
+      score: 4
+    - max_days: 999999
+      score: 0
+
+evidence_logic:
+  with_procedures:
+    procedure_weight: 0.7
+    activity_weight: 0.3
+  without_procedures:
+    use_activity_only: true
+    soft_signal_cap_without_hard_evidence: 15
+
+hard_evidence_definitions:
+  - equipment_verified
+  - staffing_verified
+  - procedure_verified
+
+contradiction_penalties:
+  capability_without_required_equipment: 8
+  capability_without_required_staffing: 8
+  broad_claims_with_low_staffing: 4
+
+high_risk_capability_gates:
+  ICU:
+    min_staffing_score: 6
+    min_equipment_score: 8
+    score_cap_if_gate_failed: 60
+  NICU:
+    min_staffing_score: 6
+    min_equipment_score: 8
+    score_cap_if_gate_failed: 60
+  Oncology:
+    min_staffing_score: 5
+    min_equipment_score: 6
+    score_cap_if_gate_failed: 65
+
+bands:
+  - min: 85
+    label: highly_credible
+  - min: 70
+    label: credible_minor_gaps
+  - min: 50
+    label: moderate_verify_manually
+  - min: 30
+    label: weak_evidence
+  - min: 0
+    label: not_credible
+
+confidence_rules:
+  high:
+    min_non_null_feature_ratio: 0.8
+    max_contradiction_penalty: 4
+    min_hard_evidence_signals: 2
+  medium:
+    min_non_null_feature_ratio: 0.5
+    max_contradiction_penalty: 10
+    min_hard_evidence_signals: 1
+  low:
+    min_non_null_feature_ratio: 0.0
+    max_contradiction_penalty: 20
+    min_hard_evidence_signals: 0
+
+governance:
+  max_percentage_records_changing_band_per_release: 10
+  requires_human_approval: true
+  requires_backtest: true
+  requires_canary: true

@@ -1,0 +1,40 @@
+@import "@databricks/appkit-ui/styles.css";
+
+:root {
+  --radius: 1rem;
+  --background: #f9f7f4;
+  --foreground: #0b2026;
+  --card: #ffffff;
+  --card-foreground: #0b2026;
+  --popover: #ffffff;
+  --popover-foreground: #0b2026;
+  --primary: #ff3621;
+  --primary-foreground: #ffffff;
+  --secondary: #eeede9;
+  --secondary-foreground: #0b2026;
+  --muted: #f3f1ed;
+  --muted-foreground: #5c6a71;
+  --accent: #ffe5df;
+  --accent-foreground: #0b2026;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --success: #18794e;
+  --success-foreground: #ffffff;
+  --warning: #b54708;
+  --warning-foreground: #ffffff;
+  --border: #ded9d2;
+  --input: #ded9d2;
+  --ring: rgba(255, 54, 33, 0.2);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(255, 54, 33, 0.12), transparent 22%),
+    linear-gradient(180deg, #f9f7f4 0%, #f5f2ec 100%);
+  color: var(--foreground);
+}
+
+#root {
+  min-height: 100vh;
+}

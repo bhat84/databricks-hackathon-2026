@@ -1,0 +1,91 @@
+bundle:
+  name: facility-capability-trust
+
+sync:
+  include:
+    - package.json
+    - package-lock.json
+    - dist/**
+    - client/dist/**
+    - notebooks/**
+    - docs/credibility-scoring/**
+
+variables:
+  postgres_branch:
+    description: Full Lakebase Postgres branch resource name. Obtain by running `databricks postgres list-branches {project-name}`, select the desired item from the output array and use its .name value. Requires the project resource name.
+  postgres_database:
+    description: Full Lakebase Postgres database resource name. Obtain by running `databricks postgres list-databases {branch-name}`, select the desired item from the output array and use its .name value. Requires the branch resource name.
+  postgres_project:
+    description: Full Lakebase Postgres project resource name. Obtain by running `databricks postgres list-projects`, select the desired item from the output array and use its .name value.
+  agentic_model_endpoint:
+    description: Databricks Model Serving endpoint name to use for proposal generation.
+  app_base_url:
+    description: Public HTTPS base URL of the deployed Databricks app (no trailing slash).
+
+resources:
+  apps:
+    app:
+      name: "facility-capability-trust"
+      description: "Healthcare facility capability trust assessment app"
+      source_code_path: ./
+      # Uncomment to enable on behalf of user API scopes. Available scopes: sql, dashboards.genie, files.files, serving.serving-endpoints
+      # user_api_scopes:
+      #   - sql
+
+      # The resources which this app has access to.
+      resources:
+        - name: postgres
+          postgres:
+            branch: ${var.postgres_branch}
+            database: ${var.postgres_database}
+            permission: CAN_CONNECT_AND_CREATE
+
+  jobs:
+    weekly_agentic_policy_proposal:
+      name: "[${bundle.target}] weekly-agentic-policy-proposal"
+      schedule:
+        quartz_cron_expression: "0 0 9 ? * MON"
+        timezone_id: "UTC"
+        pause_status: "UNPAUSED"
+      tasks:
+        - task_key: generate_policy_proposal
+          spark_python_task:
+            python_file: ./notebooks/weekly_agentic_policy_proposal.py
+            parameters:
+              - --lakebase-endpoint
+              - projects/facility-capability-trust/branches/production/endpoints/primary
+              - --model-endpoint
+              - ${var.agentic_model_endpoint}
+              - --lookback-weeks
+              - "8"
+              - --decision-runs
+              - "4"
+              - --prompt-path
+              - /Workspace/Users/praveen.bhat@honeywell.com/.bundle/facility-capability-trust/default/files/docs/credibility-scoring/agent-proposal-prompt.md
+          job_cluster_key: agentic_cluster
+      job_clusters:
+        - job_cluster_key: agentic_cluster
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "i3.xlarge"
+            num_workers: 1
+      environments:
+        - environment_key: agentic-env
+          spec:
+            client: "2"
+            dependencies:
+              - databricks-sdk>=0.63.0
+              - psycopg[binary]>=3.2.10
+
+targets:
+  default:
+    default: true
+    workspace:
+      host: https://dbc-41bc969c-f0d8.cloud.databricks.com
+
+    variables:
+      postgres_branch: projects/facility-capability-trust/branches/production
+      postgres_database: projects/facility-capability-trust/branches/production/databases/databricks-postgres
+      postgres_project: projects/facility-capability-trust
+      agentic_model_endpoint: databricks-gpt-oss-120b
+      app_base_url: https://facility-capability-trust-7474648658721894.aws.databricksapps.com
